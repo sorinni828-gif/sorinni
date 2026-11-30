@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>241A010823 - Néang Sô Rin Ni - Bài tập 23</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #f0f2f5;
+        }
+        h2 {
+            color: #1e293b;
+            margin-bottom: 5px;
+        }
+        .student-info {
+            color: #475569;
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+        /* Bảng điều khiển thông tin và nút bấm */
+        .controls {
+            width: 600px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #ffffff;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 15px;
+        }
+        .info {
+            font-size: 18px;
+            font-weight: bold;
+            color: #334155;
+        }
+        .info span {
+            color: #ef4444;
+            font-size: 22px;
+        }
+        #startBtn {
+            padding: 10px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            color: white;
+            background-color: #2563eb;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        #startBtn:hover:not(:disabled) {
+            background-color: #1d4ed8;
+        }
+        #startBtn:disabled {
+            background-color: #94a3b8;
+            cursor: not-allowed;
+        }
+        /* Khu vực chơi #arena (600px x 400px) */
+        #arena {
+            width: 600px;
+            height: 400px;
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border: 4px solid #334155;
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            user-select: none;
+        }
+        /* Mục tiêu hình tròn nhỏ */
+        #target {
+            width: 40px;
+            height: 40px;
+            background-color: #ef4444;
+            border: 3px solid #ffffff;
+            border-radius: 50%;
+            position: absolute;
+            cursor: crosshair;
+            display: none;
+            box-shadow: 0 0 10px rgba(239, 68, 68, 0.8);
+            transition: transform 0.05s;
+        }
+        #target:active {
+            transform: scale(0.9);
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Game Kiểm Tra Tốc Độ Phản Xạ</h2>
+    <div class="student-info">Sinh viên: Néang Sô Rin Ni - MSSV: 241A010823</div>
+
+    <!-- Khu vực hiển thị điểm, thời gian và nút Bắt đầu -->
+    <div class="controls">
+        <div class="info">Điểm số: <span id="score">0</span></div>
+        <div class="info">Thời gian: <span id="time">30</span>s</div>
+        <button id="startBtn">Bắt đầu trò chơi</button>
+    </div>
+
+    <!-- Khu vực chơi 600px x 400px -->
+    <div id="arena">
+        <div id="target"></div>
+    </div>
+
+    <script>
+        const arena = document.getElementById('arena');
+        const target = document.getElementById('target');
+        const scoreDisplay = document.getElementById('score');
+        const timeDisplay = document.getElementById('time');
+        const startBtn = document.getElementById('startBtn');
+
+        let score = 0;
+        let timeLeft = 30;
+        let isPlaying = false;
+        let countdownTimer = null;
+        let moveTimer = null;
+
+        const targetSize = 40;
+
+        // Hàm sinh vị trí ngẫu nhiên cho mục tiêu
+        function spawnTarget() {
+            if (!isPlaying) return;
+
+            const maxLeft = arena.clientWidth - targetSize;
+            const maxTop = arena.clientHeight - targetSize;
+
+            const randomLeft = Math.floor(Math.random() * maxLeft);
+            const randomTop = Math.floor(Math.random() * maxTop);
+
+            target.style.left = randomLeft + 'px';
+            target.style.top = randomTop + 'px';
+            target.style.display = 'block';
+        }
+
+        // Hàm bắt đầu hoặc reset bộ đếm 1 giây tự đổi vị trí
+        function resetAutoMove() {
+            clearInterval(moveTimer);
+            moveTimer = setInterval(() => {
+                spawnTarget();
+            }, 1000);
+        }
+
+        // Sự kiện khi bấm nút "Bắt đầu trò chơi"
+        startBtn.addEventListener('click', () => {
+            score = 0;
+            timeLeft = 30;
+            isPlaying = true;
+
+            scoreDisplay.textContent = score;
+            timeDisplay.textContent = timeLeft;
+            startBtn.disabled = true;
+
+            spawnTarget();
+            resetAutoMove();
+
+            countdownTimer = setInterval(() => {
+                timeLeft--;
+                timeDisplay.textContent = timeLeft;
+
+                if (timeLeft <= 0) {
+                    endGame();
+                }
+            }, 1000);
+        });
+
+        // Sự kiện khi người dùng click trúng mục tiêu
+        target.addEventListener('click', () => {
+            if (!isPlaying) return;
+
+            score++;
+            scoreDisplay.textContent = score;
+
+            spawnTarget();
+            resetAutoMove();
+        });
+
+        // Hàm kết thúc trò chơi khi hết 30 giây
+        function endGame() {
+            isPlaying = false;
+            clearInterval(countdownTimer);
+            clearInterval(moveTimer);
+
+            target.style.display = 'none';
+            startBtn.disabled = false;
+            startBtn.textContent = 'Chơi lại';
+
+            setTimeout(() => {
+                alert(`Hết giờ! Sinh viên Néang Sô Rin Ni (241A010823) đạt được: ${score} điểm.`);
+            }, 100);
+        }
+    </script>
+</body>
+</html>
